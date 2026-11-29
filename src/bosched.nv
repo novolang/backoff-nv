@@ -81,7 +81,7 @@ pub fn total_delay(p: bopolicy.BoPolicy, uniforms: [Float]) -> Int
 //     println("${bosched.attempt_bound(bopolicy.constant(100))}")   // 0
 // ```
 pub fn attempt_bound(p: bopolicy.BoPolicy) -> Int
-    larger(p.max_attempts, 0)
+    math.max(p.max_attempts, 0)
 
 // The schedule as one line, for a start-up log.
 //
@@ -126,7 +126,7 @@ pub fn describe(p: bopolicy.BoPolicy) -> Str
 // ```
 pub fn worst_case_millis(p: bopolicy.BoPolicy) -> Int
     if p.max_attempts <= 0
-        return larger(p.budget_millis, 0)
+        return math.max(p.budget_millis, 0)
     var total = 0
     var last = 0
     for attempt in 1..p.max_attempts
@@ -149,8 +149,3 @@ fn jitter_text(j: bopolicy.BoJitter) -> Str
     match j
         BoNoJitter => "no jitter"
         _          => "${bopolicy.jitter_name(j)} jitter"
-
-fn larger(a: Int, b: Int) -> Int
-    if a > b
-        return a
-    b

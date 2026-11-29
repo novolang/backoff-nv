@@ -202,13 +202,13 @@ pub fn next(p: bopolicy.BoPolicy, s: BoState, retryable: Bool, uniform: Float) -
 //     println("${bodecide.base_delay(bopolicy.exponential(100, 2.0), 3, 0)}")   // 400
 // ```
 pub fn base_delay(p: bopolicy.BoPolicy, attempt: Int, last_delay_millis: Int) -> Int
-    let n = larger(attempt, 1)
+    let n = math.max(attempt, 1)
     let base = int.to_float(p.base_millis)
     let raw = match p.shape
         BoConstant     => base
         BoLinear       => base + int.to_float(p.step_millis) * int.to_float(n - 1)
         BoExponential  => base * power(p.factor, n - 1)
-        BoDecorrelated => 3.0 * int.to_float(larger(last_delay_millis, p.base_millis))
+        BoDecorrelated => 3.0 * int.to_float(math.max(last_delay_millis, p.base_millis))
     capped(p, raw)
 
 // The delay with the policy's jitter applied to it.
@@ -240,7 +240,7 @@ pub fn jittered_delay(p: bopolicy.BoPolicy, attempt: Int, last_delay_millis: Int
         BoNoJitter           => computed
         BoFullJitter         => spread(0, computed, u)
         BoEqualJitter        => spread(computed / 2, computed, u)
-        BoDecorrelatedJitter => spread(smaller(p.base_millis, computed), computed, u)
+        BoDecorrelatedJitter => spread(math.min(p.base_millis, computed), computed, u)
 
 // Whether the policy would allow another attempt at all, ignoring the
 // error.
@@ -279,7 +279,7 @@ pub fn may_retry(p: bopolicy.BoPolicy, s: BoState) -> Bool
 pub fn budget_left(p: bopolicy.BoPolicy, s: BoState) -> Int
     if p.budget_millis <= 0
         return p.budget_millis
-    larger(p.budget_millis - s.elapsed_millis, 0)
+    math.max(p.budget_millis - s.elapsed_millis, 0)
 
 // The largest delay any computation answers, in milliseconds: about
 // thirty thousand years, and far inside the range of an `Int`.
@@ -329,13 +329,3 @@ fn unit(u: Float) -> Float
     if u > 1.0
         return 1.0
     u
-
-fn larger(a: Int, b: Int) -> Int
-    if a > b
-        return a
-    b
-
-fn smaller(a: Int, b: Int) -> Int
-    if a < b
-        return a
-    b
